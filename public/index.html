@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Produtos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f172a;
+      --surface:   #1e293b;
+      --surface2:  #273450;
+      --border:    #334155;
+      --accent:    #6366f1;
+      --accent-h:  #4f46e5;
+      --green:     #22c55e;
+      --red:       #ef4444;
+      --yellow:    #f59e0b;
+      --text:      #f1f5f9;
+      --text-muted:#94a3b8;
+      --radius:    12px;
+      --shadow:    0 4px 24px rgba(0,0,0,.4);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.1rem; }
+    .logo svg { color: var(--accent); }
+    header .badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: .75rem;
+      padding: .25rem .75rem;
+      border-radius: 999px;
+    }
+
+    /* ─── MAIN ─── */
+    main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+
+    /* ─── STAT CARDS ─── */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .card-icon.purple { background: rgba(99,102,241,.15); }
+    .card-icon.green  { background: rgba(34,197,94,.15); }
+    .card-icon.yellow { background: rgba(245,158,11,.15); }
+    .card-title { font-size: .78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .25rem; }
+    .card-value { font-size: 1.6rem; font-weight: 700; }
+
+    /* ─── TOOLBAR ─── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 380px; }
+    .search-wrap svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    #search {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: .6rem .9rem .6rem 2.5rem;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    #search:focus { border-color: var(--accent); }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .6rem 1.2rem;
+      border-radius: 8px;
+      font-size: .87rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-danger  { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+    .btn-danger:hover  { background: rgba(239,68,68,.25); }
+    .btn-ghost   { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover   { background: var(--border); }
+    .btn-sm { padding: .35rem .75rem; font-size: .8rem; }
+
+    /* ─── TABLE ─── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--surface2); }
+    th {
+      padding: .85rem 1.25rem;
+      text-align: left;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    td {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: .9rem;
+      vertical-align: middle;
+    }
+    tbody tr { transition: background .1s; }
+    tbody tr:hover { background: rgba(255,255,255,.03); }
+    .td-actions { display: flex; gap: .5rem; }
+    .qty-badge {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+    .qty-ok   { background: rgba(34,197,94,.12);  color: var(--green); }
+    .qty-low  { background: rgba(245,158,11,.12); color: var(--yellow); }
+    .qty-zero { background: rgba(239,68,68,.12);  color: var(--red); }
+    .cat-chip {
+      display: inline-block;
+      background: rgba(99,102,241,.12);
+      color: var(--accent);
+      border: 1px solid rgba(99,102,241,.2);
+      padding: .18rem .65rem;
+      border-radius: 999px;
+      font-size: .78rem;
+    }
+    .empty-row td {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── MODAL ─── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow);
+      animation: pop .2s ease;
+    }
+    @keyframes pop { from { transform: scale(.93); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .modal-body   { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: .75rem;
+    }
+    .btn-close {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 1.4rem; line-height: 1;
+      padding: .1rem .3rem; border-radius: 4px;
+    }
+    .btn-close:hover { color: var(--text); background: var(--surface2); }
+
+    /* ─── FORM ─── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group label { font-size: .82rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: .6rem .9rem;
+      font-size: .9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group select option { background: var(--surface); }
+    .field-error { font-size: .78rem; color: var(--red); margin-top: .15rem; display: none; }
+
+    /* ─── CONFIRM MODAL ─── */
+    .confirm-modal { max-width: 380px; }
+    .confirm-body  { padding: 1.5rem; font-size: .95rem; color: var(--text-muted); line-height: 1.6; }
+    .confirm-body strong { color: var(--text); }
+
+    /* ─── TOAST ─── */
+    #toasts {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      display: flex; flex-direction: column; gap: .6rem;
+      z-index: 999; pointer-events: none;
+    }
+    .toast {
+      display: flex; align-items: center; gap: .7rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem 1.1rem;
+      font-size: .88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      animation: slide-in .25s ease;
+      min-width: 260px;
+    }
+    @keyframes slide-in { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast.fade-out { animation: fade-out .35s ease forwards; }
+    @keyframes fade-out { to { transform: translateX(110%); opacity: 0; } }
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.error   { border-left: 3px solid var(--red); }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .toast.success .toast-dot { background: var(--green); }
+    .toast.error   .toast-dot { background: var(--red); }
+
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+      th:nth-child(3), td:nth-child(3),
+      th:nth-child(5), td:nth-child(5) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+    </svg>
+    Sistema de Produtos
+  </div>
+  <span class="badge">v1.0.0</span>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="card">
+      <div class="card-icon purple">📦</div>
+      <div>
+        <div class="card-title">Total de Produtos</div>
+        <div class="card-value" id="stat-total">—</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon green">💰</div>
+      <div>
+        <div class="card-title">Valor em Estoque</div>
+        <div class="card-value" id="stat-valor">—</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon yellow">🏷️</div>
+      <div>
+        <div class="card-title">Categorias</div>
+        <div class="card-value" id="stat-categorias">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="search" placeholder="Buscar por nome ou categoria…" />
+    </div>
+    <button class="btn btn-primary" onclick="openCreate()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      Novo Produto
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome</th>
+          <th>Categoria</th>
+          <th>Preço</th>
+          <th>Estoque</th>
+          <th>Cadastrado em</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ─── MODAL PRODUTO ─── -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Novo Produto</h3>
+      <button class="btn-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id" />
+      <div class="form-group">
+        <label>Nome *</label>
+        <input type="text" id="f-nome" placeholder="Ex.: Caderno Universitário" />
+        <span class="field-error" id="err-nome"></span>
+      </div>
+      <div class="form-group">
+        <label>Descrição</label>
+        <textarea id="f-descricao" placeholder="Detalhes do produto…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preço (R$) *</label>
+          <input type="number" id="f-preco" placeholder="0,00" min="0" step="0.01" />
+          <span class="field-error" id="err-preco"></span>
+        </div>
+        <div class="form-group">
+          <label>Quantidade em Estoque</label>
+          <input type="number" id="f-quantidade" placeholder="0" min="0" step="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <input type="text" id="f-categoria" placeholder="Ex.: Papelaria, Eletrônicos…" list="cat-list" />
+        <datalist id="cat-list"></datalist>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-salvar" onclick="salvar()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL CONFIRMAR DELETE ─── -->
+<div class="overlay" id="confirm-overlay">
+  <div class="modal confirm-modal">
+    <div class="modal-header">
+      <h3>Excluir produto</h3>
+      <button class="btn-close" onclick="closeConfirm()">×</button>
+    </div>
+    <div class="confirm-body">
+      Tem certeza que deseja excluir <strong id="confirm-name"></strong>?
+      Essa ação não poderá ser desfeita.
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirmar-delete" onclick="confirmarDelete()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOASTS ─── -->
+<div id="toasts"></div>
+
+<script>
+  const API = '/api/produtos';
+  let produtos = [];
+  let deletarId = null;
+
+  // ── Utils ──────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+
+  function fmt(v)   { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function fmtDate(s){ return new Date(s).toLocaleDateString('pt-BR'); }
+
+  function toast(msg, tipo = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast ${tipo}`;
+    el.innerHTML = `<span class="toast-dot"></span>${msg}`;
+    $('toasts').appendChild(el);
+    setTimeout(() => { el.classList.add('fade-out'); setTimeout(() => el.remove(), 350); }, 3000);
+  }
+
+  // ── API calls ─────────────────────────────────────────
+  async function fetchProdutos() {
+    const res = await fetch(API);
+    produtos = await res.json();
+    renderTabela();
+    renderStats();
+    renderCatList();
+  }
+
+  async function salvar() {
+    clearErrors();
+    const id = $('edit-id').value;
+    const body = {
+      nome:       $('f-nome').value.trim(),
+      descricao:  $('f-descricao').value.trim() || null,
+      preco:      parseFloat($('f-preco').value),
+      quantidade: parseInt($('f-quantidade').value) || 0,
+      categoria:  $('f-categoria').value.trim() || null,
+    };
+
+    let valid = true;
+    if (!body.nome)              { showError('err-nome',  'Nome é obrigatório');                 valid = false; }
+    if (isNaN(body.preco) || body.preco < 0)
+                                 { showError('err-preco', 'Informe um preço válido');             valid = false; }
+    if (!valid) return;
+
+    $('btn-salvar').disabled = true;
+    try {
+      const url = id ? `${API}/${id}` : API;
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.erro); }
+      toast(id ? 'Produto atualizado com sucesso!' : 'Produto cadastrado com sucesso!');
+      closeModal();
+      fetchProdutos();
+    } catch(e) {
+      toast(e.message || 'Erro ao salvar produto', 'error');
+    } finally {
+      $('btn-salvar').disabled = false;
+    }
+  }
+
+  async function confirmarDelete() {
+    if (!deletarId) return;
+    $('btn-confirmar-delete').disabled = true;
+    try {
+      const res = await fetch(`${API}/${deletarId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Erro ao excluir');
+      toast('Produto excluído com sucesso!');
+      closeConfirm();
+      fetchProdutos();
+    } catch(e) {
+      toast(e.message, 'error');
+    } finally {
+      $('btn-confirmar-delete').disabled = false;
+    }
+  }
+
+  // ── Render ────────────────────────────────────────────
+  function renderTabela() {
+    const q = $('search').value.toLowerCase();
+    const lista = produtos.filter(p =>
+      p.nome.toLowerCase().includes(q) ||
+      (p.categoria || '').toLowerCase().includes(q)
+    );
+
+    const tbody = $('tbody');
+    if (!lista.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="7">Nenhum produto encontrado</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = lista.map(p => {
+      const qtyCls = p.quantidade === 0 ? 'qty-zero' : p.quantidade <= 5 ? 'qty-low' : 'qty-ok';
+      const cat = p.categoria ? `<span class="cat-chip">${esc(p.categoria)}</span>` : `<span style="color:var(--text-muted)">—</span>`;
+      return `
+        <tr>
+          <td style="color:var(--text-muted);font-size:.82rem">${p.id}</td>
+          <td>
+            <div style="font-weight:600">${esc(p.nome)}</div>
+            ${p.descricao ? `<div style="color:var(--text-muted);font-size:.8rem;margin-top:2px">${esc(p.descricao.slice(0,60))}${p.descricao.length>60?'…':''}</div>` : ''}
+          </td>
+          <td>${cat}</td>
+          <td style="font-weight:600">${fmt(p.preco)}</td>
+          <td><span class="qty-badge ${qtyCls}">${p.quantidade}</span></td>
+          <td style="color:var(--text-muted);font-size:.83rem">${fmtDate(p.criado_em)}</td>
+          <td>
+            <div class="td-actions">
+              <button class="btn btn-ghost btn-sm" onclick="openEdit(${p.id})">✏️ Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="openDelete(${p.id}, '${esc(p.nome)}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderStats() {
+    $('stat-total').textContent = produtos.length;
+    const valor = produtos.reduce((s, p) => s + p.preco * p.quantidade, 0);
+    $('stat-valor').textContent = fmt(valor);
+    const cats = new Set(produtos.map(p => p.categoria).filter(Boolean));
+    $('stat-categorias').textContent = cats.size;
+  }
+
+  function renderCatList() {
+    const cats = [...new Set(produtos.map(p => p.categoria).filter(Boolean))];
+    $('cat-list').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Modal produto ──────────────────────────────────────
+  function openCreate() {
+    $('modal-title').textContent = 'Novo Produto';
+    $('edit-id').value = '';
+    ['f-nome','f-descricao','f-preco','f-quantidade','f-categoria'].forEach(id => $( id).value = '');
+    clearErrors();
+    $('modal-overlay').classList.add('open');
+    $('f-nome').focus();
+  }
+
+  function openEdit(id) {
+    const p = produtos.find(x => x.id === id);
+    if (!p) return;
+    $('modal-title').textContent = 'Editar Produto';
+    $('edit-id').value      = p.id;
+    $('f-nome').value       = p.nome;
+    $('f-descricao').value  = p.descricao || '';
+    $('f-preco').value      = p.preco;
+    $('f-quantidade').value = p.quantidade;
+    $('f-categoria').value  = p.categoria || '';
+    clearErrors();
+    $('modal-overlay').classList.add('open');
+    $('f-nome').focus();
+  }
+
+  function closeModal() { $('modal-overlay').classList.remove('open'); }
+
+  // ── Modal delete ──────────────────────────────────────
+  function openDelete(id, nome) {
+    deletarId = id;
+    $('confirm-name').textContent = nome;
+    $('confirm-overlay').classList.add('open');
+  }
+  function closeConfirm() { $('confirm-overlay').classList.remove('open'); deletarId = null; }
+
+  // ── Errors ────────────────────────────────────────────
+  function showError(id, msg) { const el = $(id); el.textContent = msg; el.style.display = 'block'; }
+  function clearErrors() { document.querySelectorAll('.field-error').forEach(e => { e.textContent=''; e.style.display='none'; }); }
+
+  // ── Fechar modal ao clicar fora ───────────────────────
+  $('modal-overlay').addEventListener('click', e => { if (e.target === $('modal-overlay')) closeModal(); });
+  $('confirm-overlay').addEventListener('click', e => { if (e.target === $('confirm-overlay')) closeConfirm(); });
+
+  // ── Tecla Esc ─────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeConfirm(); }
+  });
+
+  // ── Busca em tempo real ───────────────────────────────
+  $('search').addEventListener('input', renderTabela);
+
+  // ── Inicializa ────────────────────────────────────────
+  fetchProdutos();
+</script>
+</body>
+</html>
