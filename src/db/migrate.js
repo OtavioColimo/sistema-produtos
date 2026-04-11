@@ -11,6 +11,15 @@ function migrate() {
       categoria   TEXT,
       criado_em   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
+
+    CREATE TABLE IF NOT EXISTS usuarios (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      nome       TEXT    NOT NULL,
+      email      TEXT    NOT NULL UNIQUE,
+      senha_hash TEXT    NOT NULL,
+      role       TEXT    NOT NULL DEFAULT 'user' CHECK(role IN ('admin', 'user')),
+      criado_em  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
   `);
 
   console.log('Banco de dados pronto.');

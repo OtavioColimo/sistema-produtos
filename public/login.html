@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Sistema de Produtos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0f172a;
+      --surface:  #1e293b;
+      --surface2: #273450;
+      --border:   #334155;
+      --accent:   #6366f1;
+      --accent-h: #4f46e5;
+      --red:      #ef4444;
+      --text:     #f1f5f9;
+      --text-muted:#94a3b8;
+      --radius:   14px;
+      --shadow:   0 8px 32px rgba(0,0,0,.5);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: .6rem;
+      font-weight: 700; font-size: 1.15rem;
+      margin-bottom: 2rem; color: var(--text);
+    }
+    .brand svg { color: #6366f1; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%; max-width: 420px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      padding: 1rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: .9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      transition: color .15s, background .15s;
+    }
+    .tab.active {
+      color: var(--accent);
+      background: rgba(99,102,241,.07);
+      border-bottom: 2px solid var(--accent);
+    }
+    .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+    /* Painel */
+    .panel { display: none; padding: 1.75rem; }
+    .panel.active { display: flex; flex-direction: column; gap: 1rem; }
+
+    .panel h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .25rem; }
+    .panel p  { font-size: .85rem; color: var(--text-muted); margin-bottom: .5rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group label { font-size: .82rem; font-weight: 600; color: var(--text-muted); }
+    .form-group input, .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: .65rem .9rem;
+      font-size: .9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--accent); }
+    .form-group select option { background: var(--surface); }
+
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      padding: .75rem 1.2rem;
+      border-radius: 8px;
+      font-size: .9rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: background .15s, transform .1s;
+      margin-top: .25rem;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+
+    .alert {
+      display: none;
+      padding: .75rem 1rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 500;
+    }
+    .alert.error   { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: var(--red); }
+    .alert.success { background: rgba(34,197,94,.12);  border: 1px solid rgba(34,197,94,.3);  color: #22c55e; }
+    .alert.show    { display: block; }
+
+    .divider {
+      display: flex; align-items: center; gap: .75rem;
+      color: var(--text-muted); font-size: .8rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="brand">
+  <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+  </svg>
+  Sistema de Produtos
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Entrar</button>
+    <button class="tab" onclick="switchTab('register')">Cadastrar</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="panel active" id="panel-login">
+    <h2>Bem-vindo de volta</h2>
+    <p>Insira suas credenciais para acessar o sistema.</p>
+    <div id="alert-login" class="alert"></div>
+    <div class="form-group">
+      <label>E-mail</label>
+      <input type="email" id="l-email" placeholder="seu@email.com" autocomplete="email" />
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="l-senha" placeholder="••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-primary" id="btn-login" onclick="login()">Entrar</button>
+  </div>
+
+  <!-- CADASTRO -->
+  <div class="panel" id="panel-register">
+    <h2>Criar conta</h2>
+    <p>Preencha os dados abaixo para se registrar.</p>
+    <div id="alert-register" class="alert"></div>
+    <div class="form-group">
+      <label>Nome completo</label>
+      <input type="text" id="r-nome" placeholder="João Silva" autocomplete="name" />
+    </div>
+    <div class="form-group">
+      <label>E-mail</label>
+      <input type="email" id="r-email" placeholder="seu@email.com" autocomplete="email" />
+    </div>
+    <div class="form-group">
+      <label>Senha <span style="color:var(--text-muted);font-weight:400">(mín. 6 caracteres)</span></label>
+      <input type="password" id="r-senha" placeholder="••••••" autocomplete="new-password" />
+    </div>
+    <div class="form-group">
+      <label>Nível de acesso</label>
+      <select id="r-role">
+        <option value="user">Usuário — apenas visualização</option>
+        <option value="admin">Administrador — acesso completo</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="btn-register" onclick="register()">Criar conta</button>
+  </div>
+</div>
+
+<script>
+  // Redireciona se já estiver logado
+  if (localStorage.getItem('sp_token')) {
+    window.location.replace('/');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0) === (tab === 'login')));
+    document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+    document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+  }
+
+  function showAlert(id, msg, tipo) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `alert ${tipo} show`;
+  }
+  function hideAlert(id) {
+    document.getElementById(id).className = 'alert';
+  }
+
+  async function login() {
+    hideAlert('alert-login');
+    const email = document.getElementById('l-email').value.trim();
+    const senha = document.getElementById('l-senha').value;
+    if (!email || !senha) return showAlert('alert-login', 'Preencha e-mail e senha.', 'error');
+
+    const btn = document.getElementById('btn-login');
+    btn.disabled = true; btn.textContent = 'Entrando…';
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro);
+      localStorage.setItem('sp_token', data.token);
+      localStorage.setItem('sp_usuario', JSON.stringify(data.usuario));
+      window.location.replace('/');
+    } catch (e) {
+      showAlert('alert-login', e.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Entrar';
+    }
+  }
+
+  async function register() {
+    hideAlert('alert-register');
+    const nome  = document.getElementById('r-nome').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const senha = document.getElementById('r-senha').value;
+    const role  = document.getElementById('r-role').value;
+    if (!nome || !email || !senha) return showAlert('alert-register', 'Preencha todos os campos.', 'error');
+
+    const btn = document.getElementById('btn-register');
+    btn.disabled = true; btn.textContent = 'Criando conta…';
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email, senha, role })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro);
+      localStorage.setItem('sp_token', data.token);
+      localStorage.setItem('sp_usuario', JSON.stringify(data.usuario));
+      window.location.replace('/');
+    } catch (e) {
+      showAlert('alert-register', e.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Criar conta';
+    }
+  }
+
+  // Enter para submeter
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const activePanel = document.querySelector('.panel.active');
+    if (activePanel.id === 'panel-login') login();
+    else register();
+  });
+</script>
+</body>
+</html>

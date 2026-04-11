@@ -55,6 +55,20 @@
       padding: .25rem .75rem;
       border-radius: 999px;
     }
+    .user-info { display: flex; align-items: center; gap: .75rem; }
+    .user-name { font-size: .85rem; color: var(--text-muted); }
+    .role-badge {
+      font-size: .72rem; font-weight: 700; padding: .2rem .6rem;
+      border-radius: 999px; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .role-badge.admin { background: rgba(99,102,241,.15); color: var(--accent); border: 1px solid rgba(99,102,241,.3); }
+    .role-badge.user  { background: rgba(148,163,184,.1);  color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-logout {
+      background: none; border: 1px solid var(--border); color: var(--text-muted);
+      border-radius: 8px; padding: .4rem .85rem; font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: background .15s, color .15s;
+    }
+    .btn-logout:hover { background: var(--surface2); color: var(--text); }
 
     /* ─── MAIN ─── */
     main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
@@ -291,7 +305,11 @@
     </svg>
     Sistema de Produtos
   </div>
-  <span class="badge">v1.0.0</span>
+  <div class="user-info">
+    <span class="user-name" id="header-nome"></span>
+    <span class="role-badge" id="header-role"></span>
+    <button class="btn-logout" onclick="logout()">Sair</button>
+  </div>
 </header>
 
 <main>
@@ -326,7 +344,7 @@
       </svg>
       <input type="text" id="search" placeholder="Buscar por nome ou categoria…" />
     </div>
-    <button class="btn btn-primary" onclick="openCreate()">
+    <button class="btn btn-primary" id="btn-novo" onclick="openCreate()">
       <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path d="M12 5v14M5 12h14"/>
       </svg>
@@ -420,6 +438,26 @@
   let produtos = [];
   let deletarId = null;
 
+  // ── Auth ──────────────────────────────────────────────
+  const token   = localStorage.getItem('sp_token');
+  const usuario = JSON.parse(localStorage.getItem('sp_usuario') || 'null');
+
+  if (!token || !usuario) {
+    window.location.replace('/login.html');
+  }
+
+  const isAdmin = usuario?.role === 'admin';
+
+  function authHeaders() {
+    return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+  }
+
+  function logout() {
+    localStorage.removeItem('sp_token');
+    localStorage.removeItem('sp_usuario');
+    window.location.replace('/login.html');
+  }
+
   // ── Utils ──────────────────────────────────────────────
   const $ = id => document.getElementById(id);
 
@@ -436,7 +474,8 @@
 
   // ── API calls ─────────────────────────────────────────
   async function fetchProdutos() {
-    const res = await fetch(API);
+    const res = await fetch(API, { headers: authHeaders() });
+    if (res.status === 401) { logout(); return; }
     produtos = await res.json();
     renderTabela();
     renderStats();
@@ -455,16 +494,16 @@
     };
 
     let valid = true;
-    if (!body.nome)              { showError('err-nome',  'Nome é obrigatório');                 valid = false; }
+    if (!body.nome)              { showError('err-nome',  'Nome é obrigatório');  valid = false; }
     if (isNaN(body.preco) || body.preco < 0)
-                                 { showError('err-preco', 'Informe um preço válido');             valid = false; }
+                                 { showError('err-preco', 'Informe um preço válido'); valid = false; }
     if (!valid) return;
 
     $('btn-salvar').disabled = true;
     try {
       const url = id ? `${API}/${id}` : API;
       const method = id ? 'PUT' : 'POST';
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
       if (!res.ok) { const e = await res.json(); throw new Error(e.erro); }
       toast(id ? 'Produto atualizado com sucesso!' : 'Produto cadastrado com sucesso!');
       closeModal();
@@ -480,7 +519,7 @@
     if (!deletarId) return;
     $('btn-confirmar-delete').disabled = true;
     try {
-      const res = await fetch(`${API}/${deletarId}`, { method: 'DELETE' });
+      const res = await fetch(`${API}/${deletarId}`, { method: 'DELETE', headers: authHeaders() });
       if (!res.ok) throw new Error('Erro ao excluir');
       toast('Produto excluído com sucesso!');
       closeConfirm();
@@ -509,6 +548,10 @@
     tbody.innerHTML = lista.map(p => {
       const qtyCls = p.quantidade === 0 ? 'qty-zero' : p.quantidade <= 5 ? 'qty-low' : 'qty-ok';
       const cat = p.categoria ? `<span class="cat-chip">${esc(p.categoria)}</span>` : `<span style="color:var(--text-muted)">—</span>`;
+      const acoes = isAdmin
+        ? `<button class="btn btn-ghost btn-sm" onclick="openEdit(${p.id})">✏️ Editar</button>
+           <button class="btn btn-danger btn-sm" onclick="openDelete(${p.id}, '${esc(p.nome)}')">🗑️</button>`
+        : `<span style="color:var(--text-muted);font-size:.8rem">Somente leitura</span>`;
       return `
         <tr>
           <td style="color:var(--text-muted);font-size:.82rem">${p.id}</td>
@@ -520,12 +563,7 @@
           <td style="font-weight:600">${fmt(p.preco)}</td>
           <td><span class="qty-badge ${qtyCls}">${p.quantidade}</span></td>
           <td style="color:var(--text-muted);font-size:.83rem">${fmtDate(p.criado_em)}</td>
-          <td>
-            <div class="td-actions">
-              <button class="btn btn-ghost btn-sm" onclick="openEdit(${p.id})">✏️ Editar</button>
-              <button class="btn btn-danger btn-sm" onclick="openDelete(${p.id}, '${esc(p.nome)}')">🗑️</button>
-            </div>
-          </td>
+          <td><div class="td-actions">${acoes}</div></td>
         </tr>`;
     }).join('');
   }
@@ -599,6 +637,15 @@
   $('search').addEventListener('input', renderTabela);
 
   // ── Inicializa ────────────────────────────────────────
+  // Preenche header com dados do usuário
+  $('header-nome').textContent = usuario?.nome || '';
+  const roleEl = $('header-role');
+  roleEl.textContent = isAdmin ? 'Admin' : 'Usuário';
+  roleEl.className = `role-badge ${isAdmin ? 'admin' : 'user'}`;
+
+  // Esconde botão "Novo Produto" para não-admins
+  if (!isAdmin) $('btn-novo').style.display = 'none';
+
   fetchProdutos();
 </script>
 </body>
